@@ -2,8 +2,7 @@
 
 void hello(void)
 {
-
-    printf("hello/n");
+    printf("hello\n");
 }
 
 

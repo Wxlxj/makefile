@@ -4,9 +4,9 @@
 
 int main()
 {
-    printf("start printf .../n");
-    hello;
-    printf("exit .../n");
+    printf("start printf ...\n");
+    hello();
+    printf("exit ...\n");
 
     return 0;
 }

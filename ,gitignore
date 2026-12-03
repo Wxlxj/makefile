@@ -1,0 +1,10 @@
+# 忽略编译生成的目标文件和可执行文件
+*.o
+*.out
+*.d
+build/
+
+# 忽略编辑器/系统自带的缓存文件
+.vscode/
+.DS_Store
+Thumbs.db

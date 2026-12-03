@@ -1,31 +1,43 @@
-SRC_DIR = ./src 
-OBJTS_DIR = ./build
+SRC_DIR = ./src
+BUILD_DIR = ./build
+TARGET = $(BUILD_DIR)/world.out
 
-TARGET = $(OBJTS_DIR)/main.out
+CC = cc
+CFLAGS = -Wall
 
-#扫描src*.c
-SRCS = $(wildcar*.c)
+# ./src/*.c
+SRCS = $(shell find $(SRC_DIR) -name '*.c')
+# ./src/*.c => ./build/*.o
+OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
+# ./src/*.c => ./build/*.d
+DEPS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.d,$(SRCS))
 
-OBJTS = $(SRCS: .c = .o)
-DEPS = $(SRCS: .c = .d)
+# 默认目标:
+all: $(TARGET)
 
-
-
-#默认目标
-$(TARGRT):$(OBJTS)
-	cc -o $@ $^
-
-
-#编写自动依赖规则
-%.d : %.c
-	rm -f $@;\
-	$(CC) -MM $< > $@.tmp;\
-    sed 's,\($*)\.o[ :]#,\1.o $@ :,g'  <$@.tmp >$@;\
+# build/xyz.d 的规则由 src/xyz.c 生成:
+$(BUILD_DIR)/%.d: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@); \
+	rm -f $@; \
+	$(CC) -MM $< >$@.tmp; \
+	sed 's,\($*\)\.o[ :]*,$(BUILD_DIR)/\1.o $@ : ,g' < $@.tmp > $@; \
 	rm -f $@.tmp
 
+# build/xyz.o 的规则由 src/xyz.c 生成:
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
 
+# 链接:
+$(TARGET): $(OBJS)
+	@echo "buiding $@..."
+	@mkdir -p $(dir $@)
+	$(CC) -o $(TARGET) $(OBJS)
+
+# 清理 build 目录:
 clean:
-	rm -f *.o *.d $(TARGET)
+	@echo "clean..."
+	rm -rf $(BUILD_DIR)
 
-#include .d 文件
-include $(DEPS)
+# 引入所有 .d 文件:
+-include $(DEPS)
